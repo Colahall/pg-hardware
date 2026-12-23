@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "playground")(type "KiCad")(uri "${KIPRJMOD}/playground.kicad_sym")(options "")(descr "Playground parts not in the KiCad library"))
+)

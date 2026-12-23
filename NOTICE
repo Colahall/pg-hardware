@@ -1,0 +1,53 @@
+Playground, the hardware design in schematic/ (schematic, symbol library and
+footprint library)
+
+Copyright Colahall, LLC 2026.
+
+This source describes Open Hardware and is licensed under the CERN-OHL-S v2.
+
+You may redistribute and modify this source and make products using it under the
+terms of the CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt), a copy of which
+is in LICENSE.
+
+This source is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF
+MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE.
+Please see the CERN-OHL-S v2 for applicable conditions.
+
+Source location: to be added when the design is published.
+
+The Colahall name and logo (the Colahall_Logo footprint in playground.pretty)
+are trademarks of Colahall, LLC. The licence above covers the design, not the
+marks: it grants no right to use them.
+
+Third-party material
+
+schematic/playground.pretty/abracon_aota-b201610s3r3-101-t.kicad_mod, and the
+3D model embedded in it, are adapted from Raspberry Pi's RP2350 minimal design
+(RPI-RP2350A-MINIMAL R4), which carries this licence:
+
+    Copyright (c) 2026 Raspberry Pi Ltd
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the
+    "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to permit
+    persons to whom the Software is furnished to do so, subject to the
+    following conditions:
+
+    The above copyright notice and this permission notice shall be included
+    in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+    NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+    DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+    USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+schematic/playground.pretty/LED_Xinglight_XL-3528RGBW_PLCC4_3.5x2.8mm.kicad_mod
+is adapted from KiCad's LED_Avago_PLCC4_3.2x2.8mm_CW footprint, with pads 3 and
+4 swapped. It comes from the KiCad libraries, licensed CC-BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/legalcode) with their exception
+for designs that use them (https://www.kicad.org/libraries/license/).
