@@ -1,0 +1,164 @@
+// Playground — system block diagram, Rev A+ (the schematic in ../schematic).
+// Render: dot -Tsvg block_diagram.dot -o block_diagram.svg
+// Edges: red = power, blue = analog audio, grey = digital/control.
+// Rails are named in each cluster title rather than drawn to every part.
+// Layout: power along the top, audio along the bottom, and the RP2350B between
+// them, in one column with the charger and the codec. Its memory and debug
+// headers are on its left, its UI and ports on its right.
+digraph playground {
+    graph [rankdir=LR, bgcolor="white", fontname="Helvetica", fontsize=12,
+           nodesep=0.22, ranksep=0.5, pad=0.3, newrank=true, compound=true];
+    node  [shape=box, style="rounded,filled", fillcolor="white", color="#555555",
+           fontname="Helvetica", fontsize=11, margin="0.12,0.06"];
+    edge  [fontname="Helvetica", fontsize=9, color="#777777", arrowsize=0.7];
+
+    // ------------------------------------------------------- connectors in
+    subgraph cluster_power_in {
+        label="Power in"; style="rounded,dashed"; color="#999999"; fontcolor="#555555";
+        usbc   [label="USB-C\n5 V · USB 2.0", fillcolor="#f2f2f2"];
+        dc     [label="9 V barrel\ncentre-negative", fillcolor="#f2f2f2"];
+    }
+
+    subgraph cluster_jacks_in {
+        label="Input"; style="rounded,dashed"; color="#999999"; fontcolor="#555555";
+        in_jk  [label="IN · 1/4\" TRS panel jack\ntip = L · ring = R\nlead to JST-GH 3-pin", fillcolor="#f2f2f2"];
+    }
+
+    // ---------------------------------------------------------------- power
+    subgraph cluster_power {
+        label="Power"; style="rounded,filled"; fillcolor="#fdf0ee"; color="#d9a39a"; fontcolor="#a33a2b";
+        dc_prot [label="SS34 (9 V) · Si2319 P-FET (USB)\nSMAJ13A TVS\nsource selection, 9 V first"];
+        usb_esd [label="USBLC6-2\nESD"];
+        charger [label="BQ25611D\n1S charger + power path\nship mode = off\nQON = footswitch"];
+        cell    [label="1S Li-po\n~1000 mAh\nbuilt-in protection", shape=cylinder];
+        boost   [label="TPS61022\nboost, forced PWM\n4.6 V"];
+        ldo33   [label="TLV75533P\nLDO\n3.3 V → digital, UI, ports"];
+        ldo36   [label="TPS7A2036\nLDO\n3.6 V → audio"];
+    }
+
+    // ---------------------------------------------------------------- audio
+    subgraph cluster_audio {
+        label="Audio · 3.6 V analog"; style="rounded,filled"; fillcolor="#edf6f5"; color="#93c1bb"; fontcolor="#2c6b63";
+        in_clamp [label="FB + 22 pF · 22 kΩ · 1 µF\n0 / −6 dB pad (TMUX1121)\nBAV99S clamps"];
+        buf      [label="OPA2323\nstereo buffer\n1 MΩ in · RC filter"];
+        codec    [label="ES8388\ncodec", fillcolor="#d5ebe8", fontsize=13, margin="0.25,0.15"];
+        out_net  [label="470 Ω + BAV99S\n+ 10 µF"];
+        hp_net   [label="2.2 Ω + BAV99S\n+ 220 µF"];
+    }
+
+    subgraph cluster_jacks_out {
+        label="Outputs"; style="rounded,dashed"; color="#999999"; fontcolor="#555555";
+        out_jk [label="OUT · 1/4\" TRS panel jack\nlead to JST-GH 3-pin", fillcolor="#f2f2f2"];
+        hp_jk  [label="Phones\n3.5 mm TRS, on board", fillcolor="#f2f2f2"];
+    }
+
+    // ------------------------------------------------------------ digital
+    subgraph cluster_digital {
+        label="Digital core · 3.3 V"; style="rounded,filled"; fillcolor="#eef2f8"; color="#9fb0c9"; fontcolor="#3b5478";
+        // The debug headers sit in here so their edges stay inside the cluster
+        xtal  [label="12 MHz\ncrystal"];
+        flash [label="W25Q128JV\n16 MB flash"];
+        psram [label="APS6404L\n8 MB PSRAM"];
+        mcu   [label="RP2350B", fillcolor="#dbe4f2", fontsize=13, margin="0.35,0.25"];
+        uart_jk [label="Debug UART\nJST-SH 3-pin", fillcolor="#f2f2f2"];
+        swd_jk  [label="SWD\nJST-SH 3-pin", fillcolor="#f2f2f2"];
+        boot    [label="BOOTSEL / RUN\nbuttons", fillcolor="#f2f2f2"];
+    }
+
+    // --------------------------------------------------------- extensions
+    subgraph cluster_ext {
+        label="Extensions · 3.3 V"; style="rounded,filled"; fillcolor="#f3eff8"; color="#b3a3cc"; fontcolor="#5a4280";
+        midi_tx  [label="NPN sink\n33 Ω / 10 Ω · ferrites"];
+        midi_rx  [label="TLP2361 opto-isolator\n220 Ω · 1N4148W · ferrites"];
+        spdif_tx [label="Coax driver\n240 Ω / 110 Ω, 100 nF\nPESD5V0L4UW ESD"];
+        spdif_rx [label="74LVC2GU04 receiver\n75 Ω, 100 nF\nPESD5V0L4UW ESD"];
+        i2s_buf  [label="33 Ω + TPD4E05U06\n3.3 V hosts only"];
+    }
+
+    subgraph cluster_ext_jacks {
+        label="Extension ports · JST-GH"; style="rounded,dashed"; color="#999999"; fontcolor="#555555";
+        midi_out_jk  [label="MIDI OUT\n3-pin", fillcolor="#f2f2f2"];
+        midi_in_jk   [label="MIDI IN\n3-pin", fillcolor="#f2f2f2"];
+        spdif_out_jk [label="S/PDIF OUT\n2-pin, coax", fillcolor="#f2f2f2"];
+        spdif_in_jk  [label="S/PDIF IN\n2-pin, coax", fillcolor="#f2f2f2"];
+        i2s_jk       [label="I²S port, 6-pin\n3.3 V out (SS34)", fillcolor="#f2f2f2"];
+    }
+
+    // ----------------------------------------------------------------- UI
+    subgraph cluster_ui {
+        label="User interface · 3.3 V"; style="rounded,filled"; fillcolor="#f6f3ea"; color="#cbbd92"; fontcolor="#6b5a22";
+        bl     [label="Backlight\nNPN switch"];
+        disp   [label="1.69\" IPS 240×280\nST7789V2"];
+        enc    [label="4 × push\nencoders"];
+        fsw    [label="Footswitch\n(momentary, on a lead)"];
+        leddrv [label="LP5036\nLED driver"];
+        leds   [label="8 × RGB\nstatus LEDs"];
+    }
+
+    // Columns: inputs, then memory and debug, the charger, MCU and codec, then
+    // the circuits on the right and their ports. The display shares the
+    // backlight's column so the SPI edge stays short.
+    { rank=same; usbc; dc; in_jk; }
+    { rank=same; uart_jk; swd_jk; boot; }
+    { rank=same; charger; mcu; codec; }
+    { rank=same; out_net; hp_net; midi_tx; midi_rx; spdif_tx; spdif_rx; i2s_buf; bl; disp; enc; fsw; leddrv; }
+    { rank=same; out_jk; hp_jk; midi_out_jk; midi_in_jk; spdif_out_jk; spdif_in_jk; i2s_jk; leds; }
+
+    // Invisible: pull the audio row under the digital core. Without them power
+    // lands between the two, and the codec's I²S edge crosses it.
+    { uart_jk; swd_jk; boot } -> buf [style=invis];
+
+    // ------------------------------------------------------- power edges
+    edge [color="#c0392b", fontcolor="#c0392b", penwidth=1.4];
+    usbc    -> dc_prot  [label="VBUS"];
+    dc      -> dc_prot;
+    dc_prot -> charger;
+    charger -> cell     [dir=both, label="charge"];
+    charger -> boost    [label="VSYS\n3.0–4.28 V"];
+    boost   -> ldo33    [label="4.6 V"];
+    boost   -> ldo36    [label="4.6 V\nvia ferrite"];
+
+    // ------------------------------------------------------- audio edges
+    edge [color="#1f6fb2", fontcolor="#1f6fb2", penwidth=1.6];
+    in_jk    -> in_clamp [label="L, R"];
+    in_clamp -> buf;
+    buf      -> codec    [label="470 Ω + 2.2 nF\nLIN1/RIN1"];
+    codec    -> out_net  [label="LOUT1/ROUT1"];
+    codec    -> hp_net   [label="LOUT2/ROUT2"];
+    out_net  -> out_jk;
+    hp_net   -> hp_jk;
+
+    // ----------------------------------------------------- digital edges
+    edge [color="#777777", fontcolor="#555555", penwidth=1.0];
+    usbc    -> usb_esd [label="D+/D−"];
+    usb_esd -> mcu     [label="D+/D−"];
+    usb_esd -> charger [label="D+/D−\n(input detect)"];
+    codec   -> mcu     [dir=both, label="I²S · I²C\nMCLK"];
+    mcu     -> charger [dir=both, label="I²C · INT"];
+
+    xtal    -> mcu;
+    flash   -> mcu     [dir=both, label="QSPI CS0"];
+    psram   -> mcu     [dir=both, label="QSPI CS1"];
+    uart_jk -> mcu     [dir=both, label="UART0"];
+    swd_jk  -> mcu     [dir=both];
+    boot    -> mcu;
+
+    mcu      -> midi_tx  [label="UART1 TX"];
+    mcu      -> midi_rx  [dir=back, label="UART1 RX"];
+    mcu      -> spdif_tx [label="PIO2"];
+    mcu      -> spdif_rx [dir=back];
+    mcu      -> i2s_buf  [dir=both, label="PIO0"];
+    mcu      -> bl       [label="PWM"];
+    mcu      -> disp     [label="SPI"];
+    mcu      -> enc      [dir=back, label="A/B + push"];
+    mcu      -> fsw      [dir=back];
+    mcu      -> leddrv   [label="I²C"];
+
+    midi_tx  -> midi_out_jk;
+    midi_rx  -> midi_in_jk   [dir=back];
+    spdif_tx -> spdif_out_jk;
+    spdif_rx -> spdif_in_jk  [dir=back];
+    i2s_buf  -> i2s_jk       [dir=both];
+    bl       -> disp         [label="LEDK"];
+    leddrv   -> leds         [label="24 of 36 ch"];
+}
